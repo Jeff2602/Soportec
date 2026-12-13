@@ -8,8 +8,8 @@ ESTADOS = ["RECIBIDO", "REVISION", "MANTENIMIENTO", "PRUEBAS", "ENTREGADO", "CAN
 def listar(texto=""):
     sql = "SELECT * FROM tickets"
     if texto:
-        sql += f" WHERE cliente LIKE '%{texto}%'"
-    return get_db().execute(sql + " ORDER BY id").fetchall()
+        sql += " WHERE cliente LIKE ?"
+    return get_db().execute(sql + " ORDER BY id", [f"%{texto}%"] if texto else []).fetchall()
 
 
 def obtener(tid):
