@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS tickets (
   id INTEGER PRIMARY KEY, cliente TEXT NOT NULL, equipo TEXT NOT NULL,
   falla TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'RECIBIDO',
   tecnico_id INTEGER REFERENCES tecnicos(id));
+CREATE TABLE IF NOT EXISTS historial (id INTEGER PRIMARY KEY,
+  ticket_id INTEGER, de TEXT, a TEXT, usuario TEXT, fecha TEXT, motivo TEXT);
 """
 
 

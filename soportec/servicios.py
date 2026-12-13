@@ -1,3 +1,5 @@
+from datetime import datetime
+from flask import current_app
 from .db import get_db
 
 ESTADOS = ["RECIBIDO", "REVISION", "MANTENIMIENTO", "PRUEBAS", "ENTREGADO", "CANCELADO"]
@@ -24,9 +26,24 @@ def crear(cliente, equipo, falla):
     return cur.lastrowid
 
 
-def cambiar_estado(tid, nuevo):
-    if nuevo not in ESTADOS:
-        raise ValueError("Estado desconocido")
+PERMITIDOS = {
+    "RECIBIDO": ["REVISION", "CANCELADO"],
+    "REVISION": ["MANTENIMIENTO", "CANCELADO"],
+    "MANTENIMIENTO": ["PRUEBAS", "CANCELADO"],
+    "PRUEBAS": ["ENTREGADO", "MANTENIMIENTO", "CANCELADO"]}
+
+def cambiar_estado(tid, nuevo, motivo=""):
+    de = obtener(tid)["estado"]
+    if nuevo not in PERMITIDOS.get(de, []):
+        raise ValueError(f"No se puede pasar de {de} a {nuevo}")
+    if (de, nuevo) == ("PRUEBAS", "MANTENIMIENTO") and not motivo.strip():
+        raise ValueError("Escribe el motivo para volver a mantenimiento")
     c = get_db()
     c.execute("UPDATE tickets SET estado = ? WHERE id = ?", (nuevo, tid))
+    c.execute("INSERT INTO historial (ticket_id, de, a, usuario, fecha, motivo) VALUES (?,?,?,?,?,?)",
+              (tid, de, nuevo, current_app.config["USUARIO_ACTUAL"],
+               datetime.now().strftime("%d/%m/%Y %H:%M"), motivo))
     c.commit()
+
+def historial_de(tid):
+    return get_db().execute("SELECT * FROM historial WHERE ticket_id = ? ORDER BY id", (tid,)).fetchall()

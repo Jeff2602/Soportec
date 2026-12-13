@@ -1,7 +1,10 @@
 {% extends "base.html" %}{% block contenido %}
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
 <h2>Ticket #{{ t.id }}: {{ t.cliente }}</h2>
 <p>{{ t.equipo }}. {{ t.falla }}</p><p>Técnico: {{ tecnico }}. Estado: {{ t.estado }}</p>
-<form method="post" action="/tickets/{{ t.id }}/estado"><select name="estado">
-{% for e in estados %}<option {% if e == t.estado %}selected{% endif %}>{{ e }}</option>{% endfor %}
-</select><button>Cambiar estado</button></form>
+{% if estados %}<form method="post" action="/tickets/{{ t.id }}/estado">
+<select name="estado">{% for e in estados %}<option>{{ e }}</option>{% endfor %}</select>
+<input name="motivo" placeholder="Motivo"><button>Cambiar estado</button></form>{% endif %}
+<h3>Historial</h3>
+<ul>{% for h in historial %}<li>{{ h.fecha }}, {{ h.usuario }}: {{ h.de }} a {{ h.a }}. {{ h.motivo }}</li>{% endfor %}</ul>
 {% endblock %}
