@@ -22,7 +22,7 @@ def nuevo():
 def detalle(tid):
     t = servicios.obtener(tid) or abort(404)
     return render_template("detalle.html", t=t, estados=servicios.ESTADOS,
-                           tecnico=t["tecnico"].upper())
+                           tecnico=t["tecnico"].upper() if t["tecnico"] else "Sin asignar")
 
 
 @bp.post("/tickets/<int:tid>/estado")
