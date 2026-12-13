@@ -1,0 +1,32 @@
+from .db import get_db
+
+ESTADOS = ["RECIBIDO", "REVISION", "MANTENIMIENTO", "PRUEBAS", "ENTREGADO", "CANCELADO"]
+
+
+def listar(texto=""):
+    sql = "SELECT * FROM tickets"
+    if texto:
+        sql += f" WHERE cliente LIKE '%{texto}%'"
+    return get_db().execute(sql + " ORDER BY id").fetchall()
+
+
+def obtener(tid):
+    return get_db().execute(
+        "SELECT t.*, x.nombre AS tecnico FROM tickets t "
+        "LEFT JOIN tecnicos x ON x.id = t.tecnico_id WHERE t.id = ?", (tid,)).fetchone()
+
+
+def crear(cliente, equipo, falla):
+    c = get_db()
+    cur = c.execute("INSERT INTO tickets (cliente, equipo, falla) VALUES (?, ?, ?)",
+                    (cliente, equipo, falla))
+    c.commit()
+    return cur.lastrowid
+
+
+def cambiar_estado(tid, nuevo):
+    if nuevo not in ESTADOS:
+        raise ValueError("Estado desconocido")
+    c = get_db()
+    c.execute("UPDATE tickets SET estado = ? WHERE id = ?", (nuevo, tid))
+    c.commit()

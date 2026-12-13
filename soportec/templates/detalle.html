@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block contenido %}
+<h2>Ticket #{{ t.id }}: {{ t.cliente }}</h2>
+<p>{{ t.equipo }}. {{ t.falla }}</p><p>Técnico: {{ tecnico }}. Estado: {{ t.estado }}</p>
+<form method="post" action="/tickets/{{ t.id }}/estado"><select name="estado">
+{% for e in estados %}<option {% if e == t.estado %}selected{% endif %}>{{ e }}</option>{% endfor %}
+</select><button>Cambiar estado</button></form>
+{% endblock %}

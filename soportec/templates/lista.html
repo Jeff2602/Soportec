@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block contenido %}
+<form><input name="q" value="{{ q }}" placeholder="Buscar cliente"><button>Buscar</button></form>
+<ul>{% for t in tickets %}<li><a href="/tickets/{{ t.id }}">#{{ t.id }} {{ t.cliente }}</a>: {{ t.equipo }} ({{ t.estado }})</li>
+{% else %}<li>No hay tickets.</li>{% endfor %}</ul>
+<h2>Nuevo ticket</h2>
+<form method="post" action="/tickets"><input name="cliente" placeholder="Cliente" required>
+<input name="equipo" placeholder="Equipo" required><input name="falla" placeholder="Falla" required>
+<button>Crear ticket</button></form>
+{% endblock %}
